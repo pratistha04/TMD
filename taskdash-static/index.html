@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskDash — Task Management Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+    .scrollbar-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background-color: rgba(148,163,184,.6); border-radius: 8px; }
+    .modal-backdrop { background: rgba(2, 6, 23, 0.55); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <div class="min-h-screen">
+    <!-- Top bar -->
+    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-200">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-4">
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="h-8 w-8 rounded bg-indigo-600 text-white grid place-items-center font-bold">TD</div>
+          <div class="font-semibold">TaskDash</div>
+        </div>
+        <div class="flex-1"></div>
+        <div class="hidden md:flex items-center gap-2">
+          <input id="searchInput" type="search" placeholder="Search tasks…" class="w-72 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="btnAddTaskHeader" class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 active:scale-[.99]">
+            <span>+ Add task</span>
+          </button>
+        </div>
+        <button id="btnOpenSettings" title="Settings" class="ml-2 rounded-lg border border-slate-300 p-2 hover:bg-slate-100">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- Main layout -->
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-12 gap-6">
+      <!-- Sidebar -->
+      <aside class="col-span-12 lg:col-span-3 space-y-6">
+        <section class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="flex items-center gap-3">
+            <img id="userAvatar" src="https://i.pravatar.cc/80?img=32" alt="avatar" class="h-10 w-10 rounded-full" />
+            <div>
+              <div class="text-sm text-slate-500">Welcome back</div>
+              <div id="userName" class="font-semibold">Courtney Henry</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-xl border border-slate-200">
+          <header class="p-4 pb-2 flex items-center justify-between">
+            <h2 class="font-semibold">My Projects</h2>
+            <button id="btnAddProject" class="text-indigo-600 text-sm hover:underline">Add</button>
+          </header>
+          <div id="projectsList" class="max-h-[320px] overflow-auto p-2 pt-0">
+            <!-- Projects injected here -->
+          </div>
+        </section>
+      </aside>
+
+      <!-- Main content -->
+      <main class="col-span-12 lg:col-span-6 space-y-6">
+        <section class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold">Hello, <span id="userNameInline">Courtney</span></h1>
+              <p class="text-indigo-600 font-medium">How can I help you today?</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnQuickInProgress" class="rounded-full border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">In progress</button>
+              <button id="btnQuickDueToday" class="rounded-full border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Due today</button>
+              <button id="btnQuickOverdue" class="rounded-full border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Overdue</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-xl border border-slate-200">
+          <header class="p-5 pb-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <h2 class="font-semibold">My Tasks</h2>
+              <span id="tasksCountBadge" class="ml-1 rounded-full bg-slate-100 text-slate-700 text-xs px-2 py-0.5">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="projectFilter" class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
+                <option value="all">All projects</option>
+              </select>
+              <button id="btnAddTask" class="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700">+ Add task</button>
+            </div>
+          </header>
+          <div id="tasksBoard" class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 pt-0">
+            <!-- Columns injected here -->
+          </div>
+        </section>
+
+        <section class="bg-white rounded-xl border border-slate-200 p-5">
+          <header class="flex items-center justify-between">
+            <h2 class="font-semibold">My Goals</h2>
+            <button id="btnAddGoal" class="text-indigo-600 text-sm hover:underline">Add goal</button>
+          </header>
+          <div id="goalsList" class="mt-4 grid gap-3">
+            <!-- Goals -->
+          </div>
+        </section>
+      </main>
+
+      <!-- Right column -->
+      <aside class="col-span-12 lg:col-span-3 space-y-6">
+        <section class="bg-white rounded-xl border border-slate-200 p-4">
+          <header class="flex items-center justify-between">
+            <h2 class="font-semibold">Calendar</h2>
+            <div class="flex items-center gap-1">
+              <button id="btnPrevMonth" class="rounded border border-slate-300 px-2 py-1 text-sm">‹</button>
+              <div id="calendarMonthLabel" class="px-2 text-sm font-medium"></div>
+              <button id="btnNextMonth" class="rounded border border-slate-300 px-2 py-1 text-sm">›</button>
+            </div>
+          </header>
+          <div id="calendarGrid" class="mt-3 grid grid-cols-7 gap-1 text-center text-sm"></div>
+          <div id="calendarDayTasks" class="mt-3"></div>
+        </section>
+
+        <section class="bg-white rounded-xl border border-slate-200 p-4">
+          <header class="flex items-center justify-between">
+            <h2 class="font-semibold">Reminders</h2>
+            <span id="remindersCount" class="text-xs text-slate-500"></span>
+          </header>
+          <div id="remindersList" class="mt-3 space-y-2 max-h-[260px] overflow-auto pr-1 scrollbar-thin"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Task modal -->
+  <div id="taskModal" class="fixed inset-0 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative z-10 w-full max-w-lg rounded-xl bg-white shadow-xl border border-slate-200">
+      <header class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <h3 id="taskModalTitle" class="font-semibold">New Task</h3>
+        <button id="btnCloseTaskModal" class="rounded-lg border border-slate-300 px-2 py-1 text-sm">✕</button>
+      </header>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="block text-sm">
+            <span class="text-slate-600">Title</span>
+            <input id="taskTitle" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Write a clear task title" />
+          </label>
+          <label class="block text-sm">
+            <span class="text-slate-600">Project</span>
+            <select id="taskProject" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></select>
+          </label>
+        </div>
+        <label class="block text-sm">
+          <span class="text-slate-600">Description</span>
+          <textarea id="taskDescription" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Optional details"></textarea>
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <label class="block text-sm">
+            <span class="text-slate-600">Status</span>
+            <select id="taskStatus" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+              <option value="todo">To do</option>
+              <option value="inprogress">In progress</option>
+              <option value="done">Done</option>
+            </select>
+          </label>
+          <label class="block text-sm">
+            <span class="text-slate-600">Priority</span>
+            <select id="taskPriority" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <label class="block text-sm">
+            <span class="text-slate-600">Due date</span>
+            <input id="taskDueDate" type="date" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </label>
+        </div>
+      </div>
+      <footer class="px-5 py-4 border-t border-slate-200 flex items-center justify-between">
+        <button id="btnDeleteTask" class="text-red-600 text-sm hidden">Delete task</button>
+        <div class="ml-auto flex items-center gap-2">
+          <button id="btnCancelTask" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">Cancel</button>
+          <button id="btnSaveTask" class="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700">Save</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Project modal -->
+  <div id="projectModal" class="fixed inset-0 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative z-10 w-full max-w-md rounded-xl bg-white shadow-xl border border-slate-200">
+      <header class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <h3 id="projectModalTitle" class="font-semibold">New Project</h3>
+        <button id="btnCloseProjectModal" class="rounded-lg border border-slate-300 px-2 py-1 text-sm">✕</button>
+      </header>
+      <div class="p-5 space-y-4">
+        <label class="block text-sm">
+          <span class="text-slate-600">Name</span>
+          <input id="projectName" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Project name" />
+        </label>
+        <label class="block text-sm">
+          <span class="text-slate-600">Color</span>
+          <input id="projectColor" type="color" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 h-10" value="#6366f1" />
+        </label>
+      </div>
+      <footer class="px-5 py-4 border-t border-slate-200 flex items-center justify-between">
+        <button id="btnDeleteProject" class="text-red-600 text-sm hidden">Delete project</button>
+        <div class="ml-auto flex items-center gap-2">
+          <button id="btnCancelProject" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">Cancel</button>
+          <button id="btnSaveProject" class="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700">Save</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Goal modal -->
+  <div id="goalModal" class="fixed inset-0 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative z-10 w-full max-w-md rounded-xl bg-white shadow-xl border border-slate-200">
+      <header class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <h3 id="goalModalTitle" class="font-semibold">New Goal</h3>
+        <button id="btnCloseGoalModal" class="rounded-lg border border-slate-300 px-2 py-1 text-sm">✕</button>
+      </header>
+      <div class="p-5 space-y-4">
+        <label class="block text-sm">
+          <span class="text-slate-600">Title</span>
+          <input id="goalTitle" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Goal title" />
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="block text-sm">
+            <span class="text-slate-600">Project</span>
+            <select id="goalProject" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></select>
+          </label>
+          <label class="block text-sm">
+            <span class="text-slate-600">Target tasks</span>
+            <input id="goalTarget" type="number" min="1" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" value="5" />
+          </label>
+        </div>
+      </div>
+      <footer class="px-5 py-4 border-t border-slate-200 flex items-center justify-between">
+        <button id="btnDeleteGoal" class="text-red-600 text-sm hidden">Delete goal</button>
+        <div class="ml-auto flex items-center gap-2">
+          <button id="btnCancelGoal" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">Cancel</button>
+          <button id="btnSaveGoal" class="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700">Save</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="./app.js" type="module"></script>
+</body>
+</html>
